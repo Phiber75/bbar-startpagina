@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBAR Architecten – startpagina</title>
+<style>
+/* Stijl: pas hier kleuren en lettertype aan zodat ze exact met bbar.be overeenkomen */
+:root{--bg:#fff;--ink:#111;--head:#dcdcdc;--body:#efefef;--inner:#e8e8e8;--line:#cfcfcf;--muted:#6b6b6b;--accent:#1c1c1c;--font:Arial,"Helvetica Neue",Helvetica,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);margin-bottom:18px}
+.hw{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-top:16px;padding-bottom:14px}
+.r{text-align:right;font-size:12px;color:var(--muted)}
+#err{color:#b00020;margin-right:10px}
+@media(max-width:700px){.hw{grid-template-columns:1fr;justify-items:center}.r{text-align:center}}
+header img{height:40px;width:auto;max-width:70vw}
+header .t{font-size:16px;font-weight:700;letter-spacing:.12em;text-align:center;text-transform:uppercase}
+
+main{padding-bottom:50px}
+.box{margin-bottom:10px}
+.box>h2{background:var(--head);margin:0;padding:14px 22px;font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.01em}
+.box .bd{background:var(--body);padding:14px 22px 16px}
+h3{font-size:13px;font-weight:700;margin:0;display:flex;align-items:center;gap:6px}
+.cat{margin-bottom:12px}
+.cat .hd{border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:10px}
+.empty{font-size:12px;color:var(--muted)}
+.board{border:1px solid var(--line);height:300px;overflow-y:auto;padding:4px 16px;background:var(--inner)}
+.msg{padding:8px 56px 8px 0;border-bottom:1px solid var(--line);position:relative;word-wrap:break-word}
+.msg:last-child{border:0}
+.msg b{font-weight:700}
+.msg .act{position:absolute;right:0;top:6px}
+.act{opacity:.45;transition:opacity .15s;white-space:nowrap}
+.msg:hover .act,.it:hover .act,.hd:hover .act,.act:focus-within{opacity:1}
+.act button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 4px}
+.act button:hover{color:#b00020}
+.act button:first-child:hover{color:var(--ink)}
+.post{display:grid;grid-template-columns:70px 1fr auto;gap:8px;margin-top:8px}
+input,textarea,select{font:inherit;color:var(--ink);background:#f7f7f7;border:1px solid var(--line);padding:8px 10px;border-radius:0;width:100%}
+input:focus,select:focus{outline:1px solid var(--ink)}
+button.p{font:inherit;background:var(--accent);color:#fff;border:0;padding:8px 18px;cursor:pointer}
+button.p:hover{opacity:.85}
+button.g{font:inherit;font-size:13px;background:#f7f7f7;border:1px solid var(--line);padding:5px 11px;cursor:pointer;color:var(--ink);margin:8px 8px 0 0}
+button.g:hover{border-color:var(--ink)}
+button.d{color:#b00020;margin-right:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px 6px}
+.it{position:relative;text-align:center}
+.it a{display:block;color:inherit;text-decoration:none}
+.ic{width:44px;height:44px;border-radius:50%;margin:0 auto 4px;border:1px solid var(--line);background:#f7f7f7;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s}
+.ic img{width:22px;height:22px}
+.it a:hover .ic{transform:scale(1.07);border-color:var(--ink);box-shadow:0 4px 9px rgba(0,0,0,.25)}
+.it span{font-size:12px;line-height:1.25;display:block;word-break:break-word}
+.it .act{position:absolute;top:-5px;right:0;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.it .act button{font-size:11px;padding:0 3px}
+dialog{border:1px solid var(--ink);padding:20px;max-width:380px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+</style>
+</head>
+<body>
+<header><div class="wrap hw">
+<!-- Logo: zet je logobestand als "logo.png" naast dit bestand; anders wordt het logo van bbar.be geprobeerd -->
+<img src="logo.png" alt="BBAR Architecten Leuven" id="logo">
+<span class="t">BBAR STARTPAGINA</span><span class="r"><span id="err"></span><span id="status"></span></span>
+</div></header>
+<main class="wrap">
+<section class="box"><h2>Berichtenbord</h2><div class="bd">
+<div class="board" id="board"></div>
+<form class="post" id="pf">
+<input id="ini" maxlength="4" placeholder="Init." aria-label="Initialen" required>
+<input id="txt" placeholder="Schrijf een bericht…" aria-label="Bericht" required>
+<button class="p" type="submit">Plaats</button>
+</form></div></section>
+<section class="box"><h2>BBAR Tools</h2><div class="bd"><div class="grid" id="t"></div><button class="g" data-add="t">+ Tool toevoegen</button></div></section>
+<section class="box"><h2>BBAR Links</h2><div class="bd"><div id="l"></div><button class="g" data-add="l">+ Link toevoegen</button><button class="g" id="addcat">+ Categorie toevoegen</button></div></section>
+</main>
+<dialog id="dlg"><form method="dialog" id="df">
+<h2 id="dt" style="font-size:18px"></h2>
+<label for="dn">Naam</label><input id="dn" required>
+<label for="du">Webadres</label><input id="du" placeholder="https://" required>
+<div id="cw"><label for="dc2">Categorie</label><select id="dc2"></select></div>
+<label for="de">Icoon (optioneel, bv. een emoji; leeg = logo van de website)</label><input id="de" maxlength="4">
+<div class="row"><button class="g d" type="button" id="dd" style="margin:0">Verwijderen</button><button class="g" type="button" id="dc" style="margin:0">Annuleren</button><button class="p" type="submit">Bewaar</button></div>
+</form></dialog>
+<script>
+/* ===== INSTELLING =====
+   Plak hier het adres van je Firebase Realtime Database (zonder slash op het einde),
+   bv. "https://bbar-startpagina-default-rtdb.europe-west1.firebasedatabase.app".
+   Leeg laten = demo-modus: gegevens blijven enkel in deze browser. */
+var DB_URL="";
+var LOGO_FALLBACK="https://images.squarespace-cdn.com/content/v1/61b8cff7f7c6be647d53da9a/2b4f66d7-5b56-4f77-b617-09f6b88202fe/Logo+BBAR+Architecten+Leuven.png?format=1500w";
+var SEED={c:{a:{n:"Regelgeving"},b:{n:"IT-tools"},c:{n:"Kaarten"},d:{n:"Inspiratie"}},
+ l:{a:{n:"Google",u:"https://www.google.be",e:"",c:"b"},b:{n:"Omgevingsloket",u:"https://omgevingsloket.be",e:"",c:"a"},c:{n:"Wonen Vlaanderen",u:"https://www.wonenvlaanderen.be",e:"",c:"a"}},
+ t:{a:{n:"Parkeerverordening Leuven",u:"https://claude.ai/artifact/BZoJH2eA6U78cCCb4uvGoS",e:"🅿️"}},m:{}};
+var $=function(i){return document.getElementById(i)},S={m:{},l:{},t:{},c:{}};
+(function(){var im=$("logo");im.onerror=function(){im.onerror=function(){im.replaceWith(document.createTextNode("BBAR Architecten Leuven"))};im.src=LOGO_FALLBACK}})();
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function fix(u){u=u.trim();if(!/^https?:\/\//i.test(u))u="https://"+u;return /^https?:\/\/[^\s]+\.[^\s]+/.test(u)?u:null}
+function pad(n){return String(n).padStart(2,"0")}
+function fmt(t){var d=new Date(t);return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes())}
+function status(t){$("err").textContent=t}
+function clock(){var d=new Date();$("status").textContent=pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes())}
+clock();setInterval(clock,15000);
+function req(m,p,b){
+ if(!DB_URL){var s=JSON.parse(localStorage.getItem("bbar")||"null")||JSON.parse(JSON.stringify(SEED));
+  if(m=="GET")return Promise.resolve(s);
+  var a=p.split("/");s[a[0]]=s[a[0]]||{};if(m=="DELETE")delete s[a[0]][a[1]];else s[a[0]][a[1]]=b;
+  localStorage.setItem("bbar",JSON.stringify(s));return Promise.resolve()}
+ return fetch(DB_URL+"/"+p+".json",{method:m,body:b===undefined?undefined:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function load(){return req("GET","").then(function(d){
+ if(!d){S=JSON.parse(JSON.stringify(SEED));if(DB_URL)req("PUT","",SEED)}
+ else{S={m:d.m||{},l:d.l||{},t:d.t||{},c:d.c||{}};if(!d.c&&DB_URL){S.c=JSON.parse(JSON.stringify(SEED.c));req("PUT","c",S.c)}}
+ render();status("")}).catch(function(){status("Geen verbinding")})}
+function save(k,i,v){if(v===null)delete S[k][i];else S[k][i]=v;render();
+ return req(v===null?"DELETE":"PUT",k+"/"+i,v===null?undefined:v).catch(function(){status("Opslaan mislukt")})}
+function btn(txt,title,fn){var b=document.createElement("button");b.textContent=txt;b.title=title;b.type="button";b.onclick=fn;return b}
+function acts(a,b){var s=document.createElement("span");s.className="act";s.append(a,b);return s}
+function item(kind,k,it){var d=document.createElement("div"),a=document.createElement("a"),ic=document.createElement("div"),n=document.createElement("span");
+ d.className="it";a.href=it.u;a.target=kind=="t"?"_blank":"_self";a.rel="noopener";ic.className="ic";n.textContent=it.n;
+ if(it.e)ic.textContent=it.e;else{var im=new Image();try{im.src="https://www.google.com/s2/favicons?sz=64&domain="+new URL(it.u).hostname}catch(e){}
+  im.alt="";im.onerror=function(){ic.textContent=it.n.charAt(0).toUpperCase()};ic.append(im)}
+ a.append(ic,n);d.append(a,acts(btn("✎","Bewerken",function(){dlg(kind,k)}),btn("✕","Verwijderen",function(){if(confirm("'"+it.n+"' verwijderen?"))save(kind,k,null)})));return d}
+function sortN(o){return Object.keys(o).sort(function(a,b){return o[a].n.localeCompare(o[b].n,"nl")})}
+function render(){
+ var bd=$("board"),top=bd.scrollTop;bd.textContent="";
+ Object.keys(S.m).sort(function(a,b){return S.m[b].ts-S.m[a].ts}).forEach(function(k){var m=S.m[k],d=document.createElement("div");d.className="msg";
+  var b=document.createElement("b");b.textContent=m.i+" - "+fmt(m.ts)+": ";d.append(b,document.createTextNode(m.x));
+  d.append(acts(btn("✎","Bewerken",function(){var x=prompt("Bericht bewerken",m.x);if(x&&x.trim()){m.x=x.trim();save("m",k,m)}}),btn("✕","Verwijderen",function(){if(confirm("Dit bericht verwijderen?"))save("m",k,null)})));
+  bd.append(d)});
+ bd.scrollTop=top;
+ var gt=$("t");gt.textContent="";sortN(S.t).forEach(function(k){gt.append(item("t",k,S.t[k]))});
+ var L=$("l");L.textContent="";
+ var groups=sortN(S.c).map(function(k){return {k:k,n:S.c[k].n}});
+ if(Object.keys(S.l).some(function(k){return !S.c[S.l[k].c]}))groups.push({k:"",n:"Overige"});
+ groups.forEach(function(g){var box=document.createElement("div"),hd=document.createElement("div"),h=document.createElement("h3"),gr=document.createElement("div"),ks=sortN(S.l).filter(function(k){return g.k?S.l[k].c==g.k:!S.c[S.l[k].c]});
+  box.className="cat";hd.className="hd";h.textContent=g.n;
+  if(g.k)h.append(acts(btn("✎","Categorie hernoemen",function(){var x=prompt("Nieuwe naam voor de categorie",g.n);if(x&&x.trim())save("c",g.k,{n:x.trim()})}),
+   btn("✕","Categorie verwijderen",function(){if(confirm("Categorie '"+g.n+"' verwijderen? De links blijven bestaan onder 'Overige'."))save("c",g.k,null)})));
+  hd.append(h);gr.className="grid";ks.forEach(function(k){gr.append(item("l",k,S.l[k]))});
+  box.append(hd);if(ks.length)box.append(gr);else{var e=document.createElement("div");e.className="empty";e.textContent="Nog geen links in deze categorie.";box.append(e)}L.append(box)})}
+var cur=null;
+function dlg(kind,k,cat){cur={kind:kind,k:k};var it=k?S[kind][k]:{n:"",u:"",e:"",c:cat||""};
+ $("dt").textContent=(k?"Bewerk ":"Nieuwe ")+(kind=="l"?"link":"tool");$("dn").value=it.n;$("du").value=it.u;$("de").value=it.e||"";
+ $("cw").style.display=kind=="l"?"block":"none";
+ if(kind=="l"){var s=$("dc2");s.textContent="";sortN(S.c).forEach(function(c){var o=new Option(S.c[c].n,c);s.add(o)});s.value=it.c&&S.c[it.c]?it.c:(s.options[0]?s.options[0].value:"")}
+ $("dd").style.display=k?"inline-block":"none";$("dlg").showModal()}
+document.querySelectorAll("[data-add]").forEach(function(b){b.onclick=function(){dlg(b.dataset.add)}});
+$("addcat").onclick=function(){var x=prompt("Naam van de nieuwe categorie");if(x&&x.trim())save("c",id(),{n:x.trim()})};
+$("dd").onclick=function(){var it=S[cur.kind][cur.k];if(it&&confirm("'"+it.n+"' verwijderen?")){$("dlg").close();save(cur.kind,cur.k,null)}};
+$("dc").onclick=function(){$("dlg").close()};
+$("df").onsubmit=function(e){var u=fix($("du").value);if(!u){e.preventDefault();$("du").setCustomValidity("Ongeldig webadres");$("du").reportValidity();return}
+ $("du").setCustomValidity("");var v={n:$("dn").value.trim(),u:u,e:$("de").value.trim()};if(cur.kind=="l")v.c=$("dc2").value;save(cur.kind,cur.k||id(),v)};
+$("du").oninput=function(){this.setCustomValidity("")};
+$("ini").value=(localStorage.getItem("bbar_ini")||"");
+$("pf").onsubmit=function(e){e.preventDefault();var i=$("ini").value.trim().toUpperCase(),x=$("txt").value.trim();if(!i||!x)return;
+ localStorage.setItem("bbar_ini",i);save("m",id(),{i:i,x:x,ts:Date.now()});$("txt").value="";$("board").scrollTop=0};
+load();setInterval(function(){if(DB_URL&&!$("dlg").open&&document.activeElement.id!="txt")load()},30000);
+</script>
+</body>
+</html>
